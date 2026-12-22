@@ -1,0 +1,13 @@
+{
+  "background_color": "#FFFFFF",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "МОЙ МАРКЕТ",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Мой Маркет",
+  "start_url": "/",
+  "theme_color": "#0d8d04",
+  "id": "moi-market",
+  "description": "Покупки, объявления и заказ такси в одном приложении."
+}
