@@ -95,7 +95,6 @@ nav span{text-align:center;font-size:12px;cursor:pointer}
 </nav>
 </main>
 
-<!-- ФОРМА ТОВАРА -->
 <div class="modal" id="marketModal">
 <div class="panel">
 <button class="close" onclick="closeModal('marketModal')">✕</button>
@@ -108,19 +107,16 @@ nav span{text-align:center;font-size:12px;cursor:pointer}
 </select>
 <input id="productPrice" type="number" placeholder="Цена в рублях">
 <input id="productCity" placeholder="Город">
-
 <label class="photo-label">
 📷 Выбрать фотографию из галереи
 <input id="productPhoto" type="file" accept="image/*" onchange="previewPhoto(this,'productPreview')">
 </label>
 <img id="productPreview" class="preview">
-
 <textarea id="productDescription" placeholder="Описание"></textarea>
 <button class="submit" id="productSubmit" onclick="addProduct()">Опубликовать</button>
 </div>
 </div>
 
-<!-- ФОРМА ВОДИТЕЛЯ -->
 <div class="modal" id="taxiModal">
 <div class="panel">
 <button class="close" onclick="closeModal('taxiModal')">✕</button>
@@ -137,13 +133,11 @@ nav span{text-align:center;font-size:12px;cursor:pointer}
 </select>
 <input id="driverPhone" type="tel" placeholder="Телефон с кодом страны">
 <input id="driverPrice" type="number" placeholder="Цена поездки в рублях">
-
 <label class="photo-label">
 📷 Выбрать фотографию автомобиля
 <input id="driverPhoto" type="file" accept="image/*" onchange="previewPhoto(this,'driverPreview')">
 </label>
 <img id="driverPreview" class="preview">
-
 <textarea id="driverDescription" placeholder="Описание, маршрут, условия"></textarea>
 <button class="submit" id="driverSubmit" onclick="addDriver()">Опубликовать такси</button>
 </div>
@@ -151,11 +145,11 @@ nav span{text-align:center;font-size:12px;cursor:pointer}
 
 <script>
 const SUPABASE_URL='https://dnavhumgslgzexixdhes.supabase.co';
-const SUPABASE_ANON_KEY='ВСТАВЬ_СЮДА_СВОЙ_PUBLISHABLE_ИЛИ_ANON_КЛЮЧ';
+const SUPABASE_ANON_KEY='sb_publishable_2Lknl9LGVWCnqS5Lp38-DA_iMxlH7iY';
 const BUCKET='market-photos';
 
 let db=null;
-if(window.supabase && !SUPABASE_ANON_KEY.startsWith('ВСТАВЬ_')){
+if(window.supabase){
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 }
 
@@ -190,10 +184,9 @@ function previewPhoto(input,id){
  img.style.display='block';
 }
 
-// ЗАГРУЗКА ФОТОГРАФИИ В SUPABASE
 async function uploadPhoto(file){
  if(!file)return '';
- if(!db)throw new Error('Сначала вставьте публичный ключ Supabase в код.');
+ if(!db)throw new Error('Не удалось подключиться к Supabase.');
  if(!file.type.startsWith('image/'))throw new Error('Можно загружать только фотографии.');
  if(file.size>5*1024*1024)throw new Error('Размер фотографии не должен превышать 5 МБ.');
 
@@ -233,7 +226,7 @@ function render(){
  list=list.filter(x=>(x.name+' '+x.city+' '+(x.description||'')).toLowerCase().includes(q));
 
  document.getElementById('heading').textContent=category==='Все'?'Свежие объявления':category;
- document.getElementById('products').innerHTML=list.length?list.map((x,i)=>`
+ document.getElementById('products').innerHTML=list.length?list.map(x=>`
  <div class="product">
  <img src="${safe(x.photo)}" onerror="this.src='https://placehold.co/400x300?text=No+Photo'">
  <div class="info">
@@ -288,11 +281,10 @@ async function addProduct(){
  }
 }
 
-// ЗАГРУЗКА ВОДИТЕЛЕЙ ИЗ SUPABASE
 async function renderTaxi(){
  const list=document.getElementById('taxiList');
  if(!db){
-  list.innerHTML='<div class="empty">Сначала подключите публичный ключ Supabase.</div>';
+  list.innerHTML='<div class="empty">Нет подключения к Supabase.</div>';
   return;
  }
 
@@ -306,7 +298,7 @@ async function renderTaxi(){
 
  const {data,error}=await query;
  if(error){
-  list.innerHTML='<div class="empty">Ошибка загрузки. Попробуйте позже.</div>';
+  list.innerHTML='<div class="empty">Ошибка загрузки. Проверьте таблицу taxi_drivers и её политики.</div>';
   console.error(error);
   return;
  }
@@ -335,9 +327,8 @@ async function renderTaxi(){
  }).join('');
 }
 
-// ДОБАВЛЕНИЕ ВОДИТЕЛЯ
 async function addDriver(){
- if(!db){alert('Сначала вставьте публичный ключ Supabase в код.');return;}
+ if(!db){alert('Нет подключения к Supabase.');return;}
 
  const driver={
   driver_name:document.getElementById('driverName').value.trim(),
