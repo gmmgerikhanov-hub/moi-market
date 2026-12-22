@@ -1,43 +1,56 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d8d04">
+<meta name="description" content="МОЙ МАРКЕТ — покупки, объявления и такси">
+<link rel="manifest" href="./manifest.json">
 <title>МОЙ МАРКЕТ</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f5f6;font-family:Arial;color:#222}
-header{background:#168a52;color:white;padding:22px 16px}
-header h1{margin:0;font-size:27px}
-main{padding:15px;max-width:700px;margin:auto}
-input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:15px;margin-bottom:10px}
-button{border:0;border-radius:12px;padding:12px 16px;font-weight:bold;cursor:pointer}
-.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:17px 0}
-.cat{background:white;padding:13px 3px;text-align:center;border-radius:13px;font-size:12px;cursor:pointer}
-.cat span{display:block;font-size:25px;margin-bottom:7px}
-.cat.active{background:#dff3e8;outline:2px solid #168a52}
-h2{font-size:19px}
+body{margin:0;background:#f3f5f3;font-family:Arial,sans-serif;color:#222}
+header{background:#0d8d04;color:white;padding:19px 15px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:25px}
+header p{margin:6px 0 0;font-size:13px}
+main{max-width:900px;margin:auto;padding:15px 15px 95px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:11px;font-size:15px;margin:6px 0;background:white}
+textarea{min-height:85px}
+button{border:0;border-radius:10px;padding:12px;font-size:14px;font-weight:bold;cursor:pointer}
+.green{background:#0d8d04;color:white}
+.light{background:#e8f5e9;color:#087000}
+.search{margin-bottom:13px}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}
+.category{background:white;border-radius:12px;text-align:center;padding:12px 3px;font-size:12px;cursor:pointer}
+.category span{display:block;font-size:24px;margin-bottom:5px}
+.category.active{background:#e0f3e3;outline:2px solid #0d8d04}
+h2{font-size:19px;margin:17px 0 12px}
 .products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.product{background:white;border-radius:14px;overflow:hidden}
-.product img{width:100%;height:130px;object-fit:cover;background:#eee}
+.product{background:white;border-radius:13px;overflow:hidden;box-shadow:0 2px 7px #0001}
+.product img{width:100%;height:140px;object-fit:cover;background:#eee}
 .info{padding:11px}
-.price{font-size:19px;font-weight:bold;margin:7px 0}
-.city{font-size:12px;color:#777;margin-top:7px}
-.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;overflow:auto;padding:15px}
-.panel{background:white;border-radius:18px;padding:20px;max-width:500px;margin:25px auto}
-.submit{background:#168a52;color:white;width:100%}
-.close{float:right;background:#eee}
-.empty{grid-column:1/-1;text-align:center;padding:30px;color:#777}
-.taxi-card{background:white;border-radius:14px;overflow:hidden;margin-bottom:13px}
-.taxi-card img{width:100%;height:175px;object-fit:cover;background:#eee}
+.info h3{font-size:15px;margin:0 0 7px;overflow-wrap:anywhere}
+.price{font-size:18px;font-weight:bold;color:#0d8d04;margin:8px 0}
+.city{font-size:12px;color:#777}
+.actions{display:flex;gap:6px;margin-top:10px}
+.actions button{flex:1;padding:9px 4px;font-size:12px}
+.panel{background:white;padding:15px;border-radius:13px;margin:12px 0}
+.form-button{width:100%;margin-top:9px}
+.hidden{display:none!important}
+.empty{background:white;border-radius:12px;padding:25px;text-align:center;color:#777}
+.taxi-card{background:white;border-radius:13px;overflow:hidden;margin:12px 0}
+.taxi-card img{width:100%;height:180px;object-fit:cover;background:#eee}
 .taxi-info{padding:13px}
 .taxi-info h3{margin:0 0 8px}
-.contact{background:#168a52;color:white;display:block;text-align:center;text-decoration:none;padding:12px;border-radius:10px;margin-top:10px}
-.secondary{background:#eee;width:100%;margin-bottom:10px}
-nav{display:flex;justify-content:space-around;background:white;padding:15px;margin:20px -15px 20px}
-nav span{text-align:center;font-size:12px;cursor:pointer}
-.hidden{display:none!important}
+.taxi-info p{font-size:14px}
+.contact{display:block;text-align:center;padding:12px;border-radius:10px;background:#0d8d04;color:white;text-decoration:none;margin-top:9px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:9px 2px;box-shadow:0 -2px 10px #0001;z-index:8}
+nav button{background:white;color:#555;font-size:12px;padding:6px 4px}
+nav button.active{color:#0d8d04}
+.notice{background:#fff8df;padding:12px;border-radius:10px;font-size:13px;line-height:1.5;margin:12px 0}
+@media(min-width:650px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -49,33 +62,68 @@ nav span{text-align:center;font-size:12px;cursor:pointer}
 
 <main>
 
+<!-- ГЛАВНАЯ -->
+<section id="marketPage">
+<input id="search" class="search" placeholder="🔍 Что хотите найти?" oninput="renderProducts()">
+
 <div class="categories">
-<div class="cat active" onclick="showPage('market',this)"><span>🛍</span>Магазин</div>
-<div class="cat" onclick="showPage('taxi',this)"><span>🚕</span>Такси</div>
-<div class="cat" onclick="choose('Авто')"><span>🚗</span>Авто</div>
-<div class="cat" onclick="choose('Недвижимость')"><span>🏠</span>Дом</div>
-<div class="cat" onclick="choose('Телефоны')"><span>📱</span>Телефоны</div>
-<div class="cat" onclick="choose('Одежда')"><span>👕</span>Одежда</div>
-<div class="cat" onclick="choose('Электроника')"><span>💻</span>Техника</div>
-<div class="cat" onclick="choose('Другое')"><span>📦</span>Другое</div>
+<div class="category active" onclick="chooseCategory('Все',this)"><span>🛍</span>Все</div>
+<div class="category" onclick="chooseCategory('Авто',this)"><span>🚗</span>Авто</div>
+<div class="category" onclick="chooseCategory('Недвижимость',this)"><span>🏠</span>Дом</div>
+<div class="category" onclick="chooseCategory('Телефоны',this)"><span>📱</span>Телефоны</div>
+<div class="category" onclick="chooseCategory('Одежда',this)"><span>👕</span>Одежда</div>
+<div class="category" onclick="chooseCategory('Электроника',this)"><span>💻</span>Техника</div>
+<div class="category" onclick="chooseCategory('Мебель',this)"><span>🛋</span>Мебель</div>
+<div class="category" onclick="chooseCategory('Другое',this)"><span>📦</span>Другое</div>
 </div>
 
-<!-- МАГАЗИН -->
-<section id="marketPage">
-<input id="search" placeholder="🔍 Что хотите найти?" oninput="render()">
-<h2 id="heading">Свежие объявления</h2>
-<div class="products" id="products"></div>
-<button onclick="openMarketForm()" style="background:#168a52;color:white;width:100%;margin-top:15px">＋ Разместить объявление</button>
+<h2 id="productHeading">Свежие объявления</h2>
+<div id="products" class="products"></div>
+
+<button class="green form-button" onclick="showPage('addPage')">
+＋ Разместить объявление
+</button>
+</section>
+
+<!-- ДОБАВЛЕНИЕ ТОВАРА -->
+<section id="addPage" class="hidden">
+<h2>➕ Новое объявление</h2>
+<div class="panel">
+<form id="productForm">
+<input id="productName" required maxlength="80" placeholder="Название товара">
+<select id="productCategory" required>
+<option value="">Выбери категорию</option>
+<option>Авто</option>
+<option>Недвижимость</option>
+<option>Телефоны</option>
+<option>Одежда</option>
+<option>Электроника</option>
+<option>Мебель</option>
+<option>Другое</option>
+</select>
+<input id="productPrice" type="number" min="0" required placeholder="Цена в рублях">
+<input id="productCity" required placeholder="Город">
+<input id="productPhone" type="tel" required placeholder="Номер телефона">
+<input id="productPhoto" type="url" placeholder="Ссылка на фотографию">
+<textarea id="productDescription" placeholder="Описание товара"></textarea>
+<button class="green form-button" type="submit">Опубликовать</button>
+</form>
+</div>
+<div class="notice">Объявления товаров пока сохраняются на этом устройстве. Для общей публикации всех объявлений нужно подключить таблицу товаров в Supabase.</div>
+</section>
+
+<!-- ИЗБРАННОЕ -->
+<section id="favoritesPage" class="hidden">
+<h2>❤️ Избранное</h2>
+<div id="favorites" class="products"></div>
 </section>
 
 <!-- ТАКСИ -->
 <section id="taxiPage" class="hidden">
 <h2>🚕 Найти такси</h2>
-<p>Выберите город и автомобиль</p>
-
-<input id="taxiCitySearch" placeholder="Введите город" oninput="renderTaxi()">
-
-<select id="taxiModelSearch" onchange="renderTaxi()">
+<div class="panel">
+<input id="taxiCitySearch" placeholder="Введите город">
+<select id="taxiModelSearch">
 <option value="">Все автомобили</option>
 <option>Лада Ларгус</option>
 <option>Лада Приора</option>
@@ -83,50 +131,20 @@ nav span{text-align:center;font-size:12px;cursor:pointer}
 <option>Лада Веста</option>
 <option>Другая машина</option>
 </select>
-
-<button onclick="openTaxiForm()" style="background:#168a52;color:white;width:100%;margin-bottom:15px">
-＋ Я водитель — добавить машину
-</button>
-
+<button class="green form-button" onclick="loadDrivers()">Найти водителей</button>
+<button class="light form-button" onclick="openDriverForm()">Я водитель — добавить машину</button>
+</div>
 <h2>Доступные водители</h2>
-<div id="taxiList"></div>
+<div id="taxiList"><div class="empty">Нажмите «Найти водителей»</div></div>
 </section>
 
-<nav>
-<span onclick="showPage('market')">🏠<br>Главная</span>
-<span onclick="showPage('taxi')">🚕<br>Такси</span>
-<span onclick="openMarketForm()">➕<br>Продать</span>
-</nav>
-</main>
-
-<!-- ФОРМА ТОВАРА -->
-<div class="modal" id="marketModal">
-<div class="panel">
-<button class="close" onclick="closeModal('marketModal')">✕</button>
-<h2>Новое объявление</h2>
-<input id="productName" placeholder="Название товара">
-<select id="productCategory">
-<option>Авто</option><option>Недвижимость</option>
-<option>Телефоны</option><option>Одежда</option>
-<option>Электроника</option><option>Другое</option>
-</select>
-<input id="productPrice" type="number" placeholder="Цена в рублях">
-<input id="productCity" placeholder="Город">
-<input id="productPhoto" placeholder="Ссылка на фотографию">
-<textarea id="productDescription" placeholder="Описание"></textarea>
-<button class="submit" onclick="addProduct()">Опубликовать</button>
-</div>
-</div>
-
-<!-- ФОРМА ВОДИТЕЛЯ -->
-<div class="modal" id="taxiModal">
-<div class="panel">
-<button class="close" onclick="closeModal('taxiModal')">✕</button>
+<!-- РЕГИСТРАЦИЯ ВОДИТЕЛЯ -->
+<section id="driverPage" class="hidden">
 <h2>🚕 Регистрация водителя</h2>
-<p>Заполните информацию о своей машине</p>
-
-<input id="driverName" placeholder="Имя водителя">
-<input id="driverCity" placeholder="Город">
+<div class="panel">
+<form id="driverForm">
+<input id="driverName" required placeholder="Имя водителя">
+<input id="driverCity" required placeholder="Город">
 <select id="driverCar">
 <option>Лада Ларгус</option>
 <option>Лада Приора</option>
@@ -134,149 +152,244 @@ nav span{text-align:center;font-size:12px;cursor:pointer}
 <option>Лада Веста</option>
 <option>Другая машина</option>
 </select>
-<input id="driverPhone" type="tel" placeholder="Телефон с кодом страны">
-<input id="driverPrice" type="number" placeholder="Цена поездки в рублях">
-<input id="driverPhoto" placeholder="Ссылка на фотографию машины">
-<textarea id="driverDescription" placeholder="Описание, маршрут, условия"></textarea>
+<input id="driverPhone" type="tel" required placeholder="Телефон с кодом страны">
+<input id="driverPrice" type="number" min="0" required placeholder="Цена поездки">
+<input id="driverPhoto" type="url" placeholder="Ссылка на фото машины">
+<textarea id="driverDescription" placeholder="Маршрут и описание"></textarea>
+<button class="green form-button" type="submit">Опубликовать такси</button>
+</form>
+</div>
+</section>
 
-<button class="submit" onclick="addDriver()">Опубликовать такси</button>
-</div>
-</div>
+</main>
+
+<nav>
+<button class="active" onclick="showPage('marketPage',this)">🏠<br>Главная</button>
+<button onclick="showPage('favoritesPage',this)">❤️<br>Избранное</button>
+<button onclick="showPage('addPage',this)">➕<br>Продать</button>
+<button onclick="showPage('taxiPage',this)">🚕<br>Такси</button>
+</nav>
 
 <script>
-const SUPABASE_URL = 'https://dnavhumgslgzexixdhes.supabase.co';
-const SUPABASE_ANON_KEY = 'ВСТАВЬ_СЮДА_СВОЙ_PUBLISHABLE_ИЛИ_ANON_КЛЮЧ';
+const SUPABASE_URL='https://dnavhumgslgzexixdhes.supabase.co';
 
-let db = null;
+// Вставь сюда публичный anon/publishable key из Supabase.
+// Не используй секретный service_role key.
+const SUPABASE_ANON_KEY='ВСТАВЬ_СЮДА_СВОЙ_PUBLISHABLE_ИЛИ_ANON_КЛЮЧ';
 
-if (window.supabase && !SUPABASE_ANON_KEY.startsWith('ВСТАВЬ_')) {
-  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let db=null;
+if(window.supabase && !SUPABASE_ANON_KEY.startsWith('ВСТАВЬ_')){
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 }
 
-let items = JSON.parse(localStorage.getItem('marketItems') || '[]');
-let favorites = JSON.parse(localStorage.getItem('marketFavorites') || '[]');
-let category = 'Все';
+let category='Все';
 
-const demo = [
-{name:'Лада Веста',price:850000,category:'Авто',city:'Москва',photo:'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=500'},
-{name:'Смартфон',price:25000,category:'Телефоны',city:'Грозный',photo:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500'}
-];
-
-function safe(s) {
- return String(s || '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function readStorage(key,fallback){
+ try{
+  const value=JSON.parse(localStorage.getItem(key));
+  return value===null?fallback:value;
+ }catch(e){return fallback;}
 }
 
-function showPage(page,el) {
- document.getElementById('marketPage').classList.toggle('hidden',page!=='market');
- document.getElementById('taxiPage').classList.toggle('hidden',page!=='taxi');
- document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));
- if(el) el.classList.add('active');
- if(page==='taxi') renderTaxi();
+let products=readStorage('moiProducts',[]);
+let favorites=readStorage('moiFavorites',[]);
+
+function saveProducts(){
+ localStorage.setItem('moiProducts',JSON.stringify(products));
+}
+function saveFavorites(){
+ localStorage.setItem('moiFavorites',JSON.stringify(favorites));
 }
 
-function choose(c) {
- showPage('market');
- category=c;
- render();
+function safe(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
 }
 
-function render() {
- let q=document.getElementById('search').value.toLowerCase();
- let list=[...items,...demo];
- if(category!=='Все') list=list.filter(x=>x.category===category);
- list=list.filter(x=>(x.name+' '+x.city+' '+x.description).toLowerCase().includes(q));
- document.getElementById('heading').textContent=category==='Все'?'Свежие объявления':category;
- document.getElementById('products').innerHTML=list.length?list.map(x=>`
- <div class="product">
- <img src="${safe(x.photo)}" onerror="this.src='https://placehold.co/400x300?text=No+Photo'">
- <div class="info">
- <div>${safe(x.name)}</div>
- <div class="price">${Number(x.price).toLocaleString('ru-RU')} ₽</div>
- <div class="city">📍 ${safe(x.city)}</div>
- <button onclick="favorite('${safe(x.name)}')">❤️</button>
- </div></div>`).join(''):'<div class="empty">Объявлений пока нет</div>';
+function safePhoto(url){
+ if(!url)return 'https://placehold.co/500x350?text=MOI+MARKET';
+ try{
+  const parsed=new URL(url);
+  if(parsed.protocol==='https:'||parsed.protocol==='http:')return parsed.href;
+ }catch(e){}
+ return 'https://placehold.co/500x350?text=MOI+MARKET';
 }
 
-function favorite(name) {
- favorites=favorites.includes(name)?favorites.filter(x=>x!==name):[...favorites,name];
- localStorage.setItem('marketFavorites',JSON.stringify(favorites));
+function showPage(id,button){
+ document.querySelectorAll('main section').forEach(section=>section.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(btn=>btn.classList.remove('active'));
+ if(button)button.classList.add('active');
+ if(id==='favoritesPage')renderFavorites();
+ if(id==='taxiPage')loadDrivers();
+ window.scrollTo(0,0);
 }
 
-function openMarketForm(){document.getElementById('marketModal').style.display='block';}
-function openTaxiForm(){document.getElementById('taxiModal').style.display='block';}
-function closeModal(id){document.getElementById(id).style.display='none';}
+function chooseCategory(value,element){
+ category=value;
+ document.querySelectorAll('.category').forEach(x=>x.classList.remove('active'));
+ element.classList.add('active');
+ renderProducts();
+}
 
-function addProduct() {
- let name=document.getElementById('productName').value.trim();
- let price=Number(document.getElementById('productPrice').value);
- let city=document.getElementById('productCity').value.trim();
- if(!name||!price){alert('Заполните название и цену');return;}
- items.unshift({
- name,price,city,
- category:document.getElementById('productCategory').value,
- photo:document.getElementById('productPhoto').value,
- description:document.getElementById('productDescription').value
+function renderProducts(){
+ const query=document.getElementById('search').value.toLowerCase().trim();
+ let list=products.filter(p=>{
+  const matchesCategory=category==='Все'||p.category===category;
+  const text=(p.name+' '+p.city+' '+p.description+' '+p.category).toLowerCase();
+  return matchesCategory&&text.includes(query);
  });
- localStorage.setItem('marketItems',JSON.stringify(items));
- closeModal('marketModal');
- render();
- alert('Объявление добавлено!');
-}
 
-// ЗАГРУЗКА ВОДИТЕЛЕЙ ИЗ SUPABASE
-async function renderTaxi() {
- const list=document.getElementById('taxiList');
- if(!db) {
-  list.innerHTML='<div class="empty">Сначала подключите публичный ключ Supabase.</div>';
+ document.getElementById('productHeading').textContent=
+ category==='Все'?'Свежие объявления':category;
+
+ const container=document.getElementById('products');
+ if(!list.length){
+  container.innerHTML='<div class="empty">Объявлений пока нет</div>';
   return;
  }
 
- list.innerHTML='<div class="empty">Загружаем водителей...</div>';
+ container.innerHTML=list.map(p=>`
+ <article class="product">
+  <img src="${safePhoto(p.photo)}" onerror="this.src='https://placehold.co/500x350?text=No+Photo'">
+  <div class="info">
+   <h3>${safe(p.name)}</h3>
+   <div class="price">${Number(p.price).toLocaleString('ru-RU')} ₽</div>
+   <div class="city">📍 ${safe(p.city)}</div>
+   <div class="actions">
+    <button class="light" onclick="toggleFavorite('${safe(p.id)}')">
+     ${favorites.includes(p.id)?'❤️':'♡'}
+    </button>
+    <button class="green" onclick="contactSeller('${safe(p.phone)}')">Позвонить</button>
+   </div>
+  </div>
+ </article>
+ `).join('');
+}
+
+function toggleFavorite(id){
+ if(favorites.includes(id)){
+  favorites=favorites.filter(x=>x!==id);
+ }else{
+  favorites.push(id);
+ }
+ saveFavorites();
+ renderProducts();
+ renderFavorites();
+}
+
+function renderFavorites(){
+ const list=products.filter(p=>favorites.includes(p.id));
+ const container=document.getElementById('favorites');
+ if(!list.length){
+  container.innerHTML='<div class="empty">В избранном пока ничего нет</div>';
+  return;
+ }
+ container.innerHTML=list.map(p=>`
+ <article class="product">
+  <img src="${safePhoto(p.photo)}">
+  <div class="info">
+   <h3>${safe(p.name)}</h3>
+   <div class="price">${Number(p.price).toLocaleString('ru-RU')} ₽</div>
+   <div class="city">📍 ${safe(p.city)}</div>
+   <button class="light form-button" onclick="toggleFavorite('${safe(p.id)}')">Убрать из избранного</button>
+  </div>
+ </article>
+ `).join('');
+}
+
+function contactSeller(phone){
+ const clean=String(phone||'').replace(/[^\d+]/g,'');
+ if(!clean){alert('Продавец не указал телефон');return;}
+ location.href='tel:'+clean;
+}
+
+document.getElementById('productForm').addEventListener('submit',function(event){
+ event.preventDefault();
+
+ const product={
+  id:'p'+Date.now(),
+  name:document.getElementById('productName').value.trim(),
+  category:document.getElementById('productCategory').value,
+  price:Number(document.getElementById('productPrice').value),
+  city:document.getElementById('productCity').value.trim(),
+  phone:document.getElementById('productPhone').value.trim(),
+  photo:document.getElementById('productPhoto').value.trim(),
+  description:document.getElementById('productDescription').value.trim()
+ };
+
+ if(!product.name||!product.city||!product.phone||product.price<0){
+  alert('Проверьте заполнение формы');
+  return;
+ }
+
+ products.unshift(product);
+ saveProducts();
+ this.reset();
+ alert('Объявление добавлено!');
+ showPage('marketPage');
+ renderProducts();
+});
+
+function openDriverForm(){
+ showPage('driverPage');
+}
+
+async function loadDrivers(){
+ const container=document.getElementById('taxiList');
+ if(!db){
+  container.innerHTML='<div class="empty">Для работы такси вставьте публичный ключ Supabase в код.</div>';
+  return;
+ }
+
+ container.innerHTML='<div class="empty">Загрузка водителей...</div>';
 
  const city=document.getElementById('taxiCitySearch').value.trim();
  const model=document.getElementById('taxiModelSearch').value;
 
  let query=db.from('taxi_drivers').select('*').order('created_at',{ascending:false});
- if(city) query=query.ilike('city','%'+city+'%');
- if(model) query=query.eq('car_model',model);
+ if(city)query=query.ilike('city','%'+city+'%');
+ if(model)query=query.eq('car_model',model);
 
  const {data,error}=await query;
 
- if(error) {
-  list.innerHTML='<div class="empty">Ошибка загрузки. Попробуйте позже.</div>';
+ if(error){
   console.error(error);
+  container.innerHTML='<div class="empty">Не удалось загрузить водителей. Проверьте таблицу и настройки Supabase.</div>';
   return;
  }
 
- if(!data || !data.length) {
-  list.innerHTML='<div class="empty">В этом городе пока нет водителей.</div>';
+ if(!data||!data.length){
+  container.innerHTML='<div class="empty">Водителей пока нет</div>';
   return;
  }
 
- list.innerHTML=data.map(d=>{
-  const phone=String(d.phone||'').replace(/[^\d]/g,'');
-  const wa='https://wa.me/'+phone;
+ container.innerHTML=data.map(d=>{
+  const phone=String(d.phone||'');
+  const wa=phone.replace(/[^\d]/g,'');
   return `
-  <div class="taxi-card">
-   <img src="${safe(d.photo_url)||'https://placehold.co/600x350?text=Taxi'}" onerror="this.src='https://placehold.co/600x350?text=Taxi'">
+  <article class="taxi-card">
+   <img src="${safePhoto(d.photo_url)}" onerror="this.src='https://placehold.co/500x350?text=TAXI'">
    <div class="taxi-info">
     <h3>${safe(d.car_model)}</h3>
-    <div>👤 ${safe(d.driver_name)}</div>
-    <div>📍 ${safe(d.city)}</div>
-    <div>📞 ${safe(d.phone)}</div>
-    <div class="price">${Number(d.price).toLocaleString('ru-RU')} ₽</div>
+    <p>👤 ${safe(d.driver_name)}</p>
+    <p>📍 ${safe(d.city)}</p>
+    <p>📞 ${safe(phone)}</p>
+    <div class="price">${Number(d.price||0).toLocaleString('ru-RU')} ₽</div>
     <p>${safe(d.description)}</p>
-    <a class="contact" href="tel:${safe(d.phone)}">📞 Позвонить</a>
-    <a class="contact" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="contact" href="tel:${safe(phone)}">📞 Позвонить</a>
+    ${wa?`<a class="contact" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}
    </div>
-  </div>`;
+  </article>`;
  }).join('');
 }
 
-// ДОБАВЛЕНИЕ ВОДИТЕЛЯ
-async function addDriver() {
- if(!db) {
-  alert('Сначала вставьте публичный ключ Supabase в код.');
+document.getElementById('driverForm').addEventListener('submit',async function(event){
+ event.preventDefault();
+
+ if(!db){
+  alert('Сначала вставьте публичный ключ Supabase.');
   return;
  }
 
@@ -290,366 +403,38 @@ async function addDriver() {
   description:document.getElementById('driverDescription').value.trim()
  };
 
- if(!driver.driver_name||!driver.city||!driver.phone||!driver.price||driver.price<0) {
-  alert('Заполните имя, город, телефон и цену.');
+ if(!driver.driver_name||!driver.city||!driver.phone||!Number.isFinite(driver.price)||driver.price<0){
+  alert('Проверьте имя, город, телефон и цену.');
   return;
  }
 
- const btn=document.querySelector('#taxiModal .submit');
- btn.disabled=true;
- btn.textContent='Публикуем...';
+ const button=this.querySelector('button[type="submit"]');
+ button.disabled=true;
+ button.textContent='Публикуем...';
 
  const {error}=await db.from('taxi_drivers').insert([driver]);
 
- btn.disabled=false;
- btn.textContent='Опубликовать такси';
+ button.disabled=false;
+ button.textContent='Опубликовать такси';
 
- if(error) {
-  alert('Ошибка публикации: '+error.message);
+ if(error){
+  alert('Ошибка Supabase: '+error.message);
   return;
  }
 
- closeModal('taxiModal');
- ['driverName','driverCity','driverPhone','driverPrice','driverPhoto','driverDescription']
- .forEach(id=>document.getElementById(id).value='');
+ this.reset();
+ alert('Водитель успешно опубликован!');
+ showPage('taxiPage');
+ loadDrivers();
+});
 
- alert('Ваше такси опубликовано!');
- renderTaxi();
-}
+renderProducts();
 
-render();
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js');
-  });
-}
-</script></body>
-</html>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>МОЙ МАРКЕТ</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f4f5f6;font-family:Arial;color:#222}
-header{background:#168a52;color:white;padding:22px 16px}
-header h1{margin:0;font-size:27px}
-main{padding:15px;max-width:700px;margin:auto}
-input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:15px;margin-bottom:10px}
-button{border:0;border-radius:12px;padding:12px 16px;font-weight:bold;cursor:pointer}
-.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:17px 0}
-.cat{background:white;padding:13px 3px;text-align:center;border-radius:13px;font-size:12px;cursor:pointer}
-.cat span{display:block;font-size:25px;margin-bottom:7px}
-.cat.active{background:#dff3e8;outline:2px solid #168a52}
-h2{font-size:19px}
-.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.product{background:white;border-radius:14px;overflow:hidden}
-.product img{width:100%;height:130px;object-fit:cover;background:#eee}
-.info{padding:11px}
-.price{font-size:19px;font-weight:bold;margin:7px 0}
-.city{font-size:12px;color:#777;margin-top:7px}
-.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;overflow:auto;padding:15px}
-.panel{background:white;border-radius:18px;padding:20px;max-width:500px;margin:25px auto}
-.submit{background:#168a52;color:white;width:100%}
-.close{float:right;background:#eee}
-.empty{grid-column:1/-1;text-align:center;padding:30px;color:#777}
-.taxi-card{background:white;border-radius:14px;overflow:hidden;margin-bottom:13px}
-.taxi-card img{width:100%;height:175px;object-fit:cover;background:#eee}
-.taxi-info{padding:13px}
-.taxi-info h3{margin:0 0 8px}
-.contact{background:#168a52;color:white;display:block;text-align:center;text-decoration:none;padding:12px;border-radius:10px;margin-top:10px}
-.secondary{background:#eee;width:100%;margin-bottom:10px}
-nav{display:flex;justify-content:space-around;background:white;padding:15px;margin:20px -15px 20px}
-nav span{text-align:center;font-size:12px;cursor:pointer}
-.hidden{display:none!important}
-</style>
-</head>
-<body>
-
-<header>
-<h1>🛍 МОЙ МАРКЕТ</h1>
-<p>Покупай и продавай по всей России</p>
-</header>
-
-<main>
-
-<div class="categories">
-<div class="cat active" onclick="showPage('market',this)"><span>🛍</span>Магазин</div>
-<div class="cat" onclick="showPage('taxi',this)"><span>🚕</span>Такси</div>
-<div class="cat" onclick="choose('Авто')"><span>🚗</span>Авто</div>
-<div class="cat" onclick="choose('Недвижимость')"><span>🏠</span>Дом</div>
-<div class="cat" onclick="choose('Телефоны')"><span>📱</span>Телефоны</div>
-<div class="cat" onclick="choose('Одежда')"><span>👕</span>Одежда</div>
-<div class="cat" onclick="choose('Электроника')"><span>💻</span>Техника</div>
-<div class="cat" onclick="choose('Другое')"><span>📦</span>Другое</div>
-</div>
-
-<!-- МАГАЗИН -->
-<section id="marketPage">
-<input id="search" placeholder="🔍 Что хотите найти?" oninput="render()">
-<h2 id="heading">Свежие объявления</h2>
-<div class="products" id="products"></div>
-<button onclick="openMarketForm()" style="background:#168a52;color:white;width:100%;margin-top:15px">＋ Разместить объявление</button>
-</section>
-
-<!-- ТАКСИ -->
-<section id="taxiPage" class="hidden">
-<h2>🚕 Найти такси</h2>
-<p>Выберите город и автомобиль</p>
-
-<input id="taxiCitySearch" placeholder="Введите город" oninput="renderTaxi()">
-
-<select id="taxiModelSearch" onchange="renderTaxi()">
-<option value="">Все автомобили</option>
-<option>Лада Ларгус</option>
-<option>Лада Приора</option>
-<option>Лада Гранта</option>
-<option>Лада Веста</option>
-<option>Другая машина</option>
-</select>
-
-<button onclick="openTaxiForm()" style="background:#168a52;color:white;width:100%;margin-bottom:15px">
-＋ Я водитель — добавить машину
-</button>
-
-<h2>Доступные водители</h2>
-<div id="taxiList"></div>
-</section>
-
-<nav>
-<span onclick="showPage('market')">🏠<br>Главная</span>
-<span onclick="showPage('taxi')">🚕<br>Такси</span>
-<span onclick="openMarketForm()">➕<br>Продать</span>
-</nav>
-</main>
-
-<!-- ФОРМА ТОВАРА -->
-<div class="modal" id="marketModal">
-<div class="panel">
-<button class="close" onclick="closeModal('marketModal')">✕</button>
-<h2>Новое объявление</h2>
-<input id="productName" placeholder="Название товара">
-<select id="productCategory">
-<option>Авто</option><option>Недвижимость</option>
-<option>Телефоны</option><option>Одежда</option>
-<option>Электроника</option><option>Другое</option>
-</select>
-<input id="productPrice" type="number" placeholder="Цена в рублях">
-<input id="productCity" placeholder="Город">
-<input id="productPhoto" placeholder="Ссылка на фотографию">
-<textarea id="productDescription" placeholder="Описание"></textarea>
-<button class="submit" onclick="addProduct()">Опубликовать</button>
-</div>
-</div>
-
-<!-- ФОРМА ВОДИТЕЛЯ -->
-<div class="modal" id="taxiModal">
-<div class="panel">
-<button class="close" onclick="closeModal('taxiModal')">✕</button>
-<h2>🚕 Регистрация водителя</h2>
-<p>Заполните информацию о своей машине</p>
-
-<input id="driverName" placeholder="Имя водителя">
-<input id="driverCity" placeholder="Город">
-<select id="driverCar">
-<option>Лада Ларгус</option>
-<option>Лада Приора</option>
-<option>Лада Гранта</option>
-<option>Лада Веста</option>
-<option>Другая машина</option>
-</select>
-<input id="driverPhone" type="tel" placeholder="Телефон с кодом страны">
-<input id="driverPrice" type="number" placeholder="Цена поездки в рублях">
-<input id="driverPhoto" placeholder="Ссылка на фотографию машины">
-<textarea id="driverDescription" placeholder="Описание, маршрут, условия"></textarea>
-
-<button class="submit" onclick="addDriver()">Опубликовать такси</button>
-</div>
-</div>
-
-<script>
-const SUPABASE_URL = 'https://dnavhumgslgzexixdhes.supabase.co';
-const SUPABASE_ANON_KEY = 'ВСТАВЬ_СЮДА_СВОЙ_PUBLISHABLE_ИЛИ_ANON_КЛЮЧ';
-
-let db = null;
-
-if (window.supabase && !SUPABASE_ANON_KEY.startsWith('ВСТАВЬ_')) {
-  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-}
-
-let items = JSON.parse(localStorage.getItem('marketItems') || '[]');
-let favorites = JSON.parse(localStorage.getItem('marketFavorites') || '[]');
-let category = 'Все';
-
-const demo = [
-{name:'Лада Веста',price:850000,category:'Авто',city:'Москва',photo:'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=500'},
-{name:'Смартфон',price:25000,category:'Телефоны',city:'Грозный',photo:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500'}
-];
-
-function safe(s) {
- return String(s || '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function showPage(page,el) {
- document.getElementById('marketPage').classList.toggle('hidden',page!=='market');
- document.getElementById('taxiPage').classList.toggle('hidden',page!=='taxi');
- document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));
- if(el) el.classList.add('active');
- if(page==='taxi') renderTaxi();
-}
-
-function choose(c) {
- showPage('market');
- category=c;
- render();
-}
-
-function render() {
- let q=document.getElementById('search').value.toLowerCase();
- let list=[...items,...demo];
- if(category!=='Все') list=list.filter(x=>x.category===category);
- list=list.filter(x=>(x.name+' '+x.city+' '+x.description).toLowerCase().includes(q));
- document.getElementById('heading').textContent=category==='Все'?'Свежие объявления':category;
- document.getElementById('products').innerHTML=list.length?list.map(x=>`
- <div class="product">
- <img src="${safe(x.photo)}" onerror="this.src='https://placehold.co/400x300?text=No+Photo'">
- <div class="info">
- <div>${safe(x.name)}</div>
- <div class="price">${Number(x.price).toLocaleString('ru-RU')} ₽</div>
- <div class="city">📍 ${safe(x.city)}</div>
- <button onclick="favorite('${safe(x.name)}')">❤️</button>
- </div></div>`).join(''):'<div class="empty">Объявлений пока нет</div>';
-}
-
-function favorite(name) {
- favorites=favorites.includes(name)?favorites.filter(x=>x!==name):[...favorites,name];
- localStorage.setItem('marketFavorites',JSON.stringify(favorites));
-}
-
-function openMarketForm(){document.getElementById('marketModal').style.display='block';}
-function openTaxiForm(){document.getElementById('taxiModal').style.display='block';}
-function closeModal(id){document.getElementById(id).style.display='none';}
-
-function addProduct() {
- let name=document.getElementById('productName').value.trim();
- let price=Number(document.getElementById('productPrice').value);
- let city=document.getElementById('productCity').value.trim();
- if(!name||!price){alert('Заполните название и цену');return;}
- items.unshift({
- name,price,city,
- category:document.getElementById('productCategory').value,
- photo:document.getElementById('productPhoto').value,
- description:document.getElementById('productDescription').value
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js').catch(error=>console.log(error));
  });
- localStorage.setItem('marketItems',JSON.stringify(items));
- closeModal('marketModal');
- render();
- alert('Объявление добавлено!');
 }
-
-// ЗАГРУЗКА ВОДИТЕЛЕЙ ИЗ SUPABASE
-async function renderTaxi() {
- const list=document.getElementById('taxiList');
- if(!db) {
-  list.innerHTML='<div class="empty">Сначала подключите публичный ключ Supabase.</div>';
-  return;
- }
-
- list.innerHTML='<div class="empty">Загружаем водителей...</div>';
-
- const city=document.getElementById('taxiCitySearch').value.trim();
- const model=document.getElementById('taxiModelSearch').value;
-
- let query=db.from('taxi_drivers').select('*').order('created_at',{ascending:false});
- if(city) query=query.ilike('city','%'+city+'%');
- if(model) query=query.eq('car_model',model);
-
- const {data,error}=await query;
-
- if(error) {
-  list.innerHTML='<div class="empty">Ошибка загрузки. Попробуйте позже.</div>';
-  console.error(error);
-  return;
- }
-
- if(!data || !data.length) {
-  list.innerHTML='<div class="empty">В этом городе пока нет водителей.</div>';
-  return;
- }
-
- list.innerHTML=data.map(d=>{
-  const phone=String(d.phone||'').replace(/[^\d]/g,'');
-  const wa='https://wa.me/'+phone;
-  return `
-  <div class="taxi-card">
-   <img src="${safe(d.photo_url)||'https://placehold.co/600x350?text=Taxi'}" onerror="this.src='https://placehold.co/600x350?text=Taxi'">
-   <div class="taxi-info">
-    <h3>${safe(d.car_model)}</h3>
-    <div>👤 ${safe(d.driver_name)}</div>
-    <div>📍 ${safe(d.city)}</div>
-    <div>📞 ${safe(d.phone)}</div>
-    <div class="price">${Number(d.price).toLocaleString('ru-RU')} ₽</div>
-    <p>${safe(d.description)}</p>
-    <a class="contact" href="tel:${safe(d.phone)}">📞 Позвонить</a>
-    <a class="contact" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>
-   </div>
-  </div>`;
- }).join('');
-}
-
-// ДОБАВЛЕНИЕ ВОДИТЕЛЯ
-async function addDriver() {
- if(!db) {
-  alert('Сначала вставьте публичный ключ Supabase в код.');
-  return;
- }
-
- const driver={
-  driver_name:document.getElementById('driverName').value.trim(),
-  city:document.getElementById('driverCity').value.trim(),
-  car_model:document.getElementById('driverCar').value,
-  phone:document.getElementById('driverPhone').value.trim(),
-  price:Number(document.getElementById('driverPrice').value),
-  photo_url:document.getElementById('driverPhoto').value.trim(),
-  description:document.getElementById('driverDescription').value.trim()
- };
-
- if(!driver.driver_name||!driver.city||!driver.phone||!driver.price||driver.price<0) {
-  alert('Заполните имя, город, телефон и цену.');
-  return;
- }
-
- const btn=document.querySelector('#taxiModal .submit');
- btn.disabled=true;
- btn.textContent='Публикуем...';
-
- const {error}=await db.from('taxi_drivers').insert([driver]);
-
- btn.disabled=false;
- btn.textContent='Опубликовать такси';
-
- if(error) {
-  alert('Ошибка публикации: '+error.message);
-  return;
- }
-
- closeModal('taxiModal');
- ['driverName','driverCity','driverPhone','driverPrice','driverPhoto','driverDescription']
- .forEach(id=>document.getElementById(id).value='');
-
- alert('Ваше такси опубликовано!');
- renderTaxi();
-}
-
-render();
 </script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js');
-  });
-}
-</script></body>
+</body>
 </html>
